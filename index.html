@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nytelock Digital — Post Templates</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Barlow:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --black:#000000; --yellow:#FFD000; --white:#FFFFFF; --gray:#111111; --gray-mid:#222222; --gray-ui:#1c1c1c; --gray-border:#2e2e2e; --gray-text:#666; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#0a0a0a; color:var(--white); font-family:'Barlow',sans-serif; min-height:100vh; }
+
+  /* TOP BAR */
+  .topbar { background:var(--black); border-bottom:1px solid var(--gray-border); padding:0 24px; display:flex; align-items:center; justify-content:space-between; height:56px; position:sticky; top:0; z-index:100; gap:12px; flex-wrap:wrap; }
+  .topbar-brand { font-family:'Barlow Condensed',sans-serif; font-size:14px; font-weight:900; text-transform:uppercase; letter-spacing:2px; display:flex; align-items:center; gap:8px; white-space:nowrap; }
+  .topbar-logo { width:26px; height:26px; background:var(--yellow); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:900; color:var(--black); flex-shrink:0; }
+  .topbar-brand span { color:var(--yellow); }
+  .tab-nav { display:flex; gap:3px; align-items:center; flex-wrap:wrap; }
+  .tab-btn { padding:7px 14px; font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--gray-text); background:transparent; border:1px solid transparent; cursor:pointer; transition:all 0.15s; white-space:nowrap; }
+  .tab-btn:hover { color:var(--white); border-color:var(--gray-border); }
+  .tab-btn.active { color:var(--black); background:var(--yellow); border-color:var(--yellow); }
+  .copy-hint { font-size:11px; color:var(--gray-text); white-space:nowrap; }
+  .copy-hint span { color:var(--yellow); }
+
+  /* WORKSPACES */
+  .workspace { padding:36px 28px; display:none; }
+  .workspace.active { display:block; }
+
+  /* LABELS */
+  .section-label { font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; letter-spacing:4px; text-transform:uppercase; color:var(--gray-text); margin-bottom:18px; }
+  .section-label span { color:var(--yellow); margin-right:8px; }
+
+  /* CANVAS ROW */
+  .canvas-row { display:flex; gap:28px; align-items:flex-start; flex-wrap:wrap; }
+
+  /* CANVASES */
+  .post-canvas, .cover-canvas, .static-canvas { width:400px; height:400px; background:var(--black); position:relative; flex-shrink:0; outline:1px solid var(--gray-border); overflow:hidden; }
+  .cover-canvas { display:flex; flex-direction:column; }
+
+  /* EDITABLE */
+  [contenteditable] { outline:none; cursor:text; transition:background 0.12s; }
+  [contenteditable]:hover { background:rgba(255,208,0,0.05); }
+  [contenteditable]:focus { background:rgba(255,208,0,0.08); outline:1px dashed rgba(255,208,0,0.35); }
+
+  /* CANVAS INTERNALS */
+  .c-header { display:flex; justify-content:space-between; align-items:center; padding:16px 20px 0; }
+  .c-brand { font-family:'Barlow Condensed',sans-serif; font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:rgba(255,255,255,0.45); white-space:nowrap; }
+  .c-pagenum { font-family:'Barlow Condensed',sans-serif; font-size:21px; font-weight:900; color:var(--yellow); }
+  .c-divider-top { height:1.5px; background:var(--yellow); margin:9px 20px 0; }
+  .c-body { padding:0 20px; }
+  .c-num { font-family:'Barlow Condensed',sans-serif; font-weight:900; color:var(--yellow); line-height:0.85; }
+  .c-headline { font-family:'Barlow Condensed',sans-serif; font-weight:700; color:var(--white); line-height:1.1; }
+  .c-body-text { font-family:'Barlow',sans-serif; color:var(--white); line-height:1.75; }
+  .c-footer { position:absolute; bottom:0; left:0; right:0; padding:0 20px 14px; }
+  .c-divider-bottom { height:1.5px; background:var(--yellow); margin-bottom:10px; }
+  .c-footer-inner { display:flex; align-items:center; gap:7px; }
+  .c-logo { width:24px; height:24px; background:var(--yellow); border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:11px; color:var(--black); flex-shrink:0; }
+  .c-footer-text { font-size:9px; color:rgba(255,255,255,0.4); line-height:1.5; }
+  .c-footer-text strong { color:rgba(255,255,255,0.7); font-size:10px; display:block; }
+
+  /* COVER */
+  .cover-top-tag { position:absolute; top:16px; right:20px; font-family:'Barlow Condensed',sans-serif; font-size:10px; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,0.45); }
+  .cover-text-area { padding:0 20px; flex:1; display:flex; flex-direction:column; justify-content:center; }
+  .cover-pretitle { font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; letter-spacing:4px; text-transform:uppercase; color:var(--yellow); margin-bottom:7px; }
+  .cover-title { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:50px; text-transform:uppercase; line-height:0.9; color:var(--white); }
+  .cover-highlight-bar { display:inline-block; background:var(--yellow); padding:1px 6px; color:var(--black); }
+  .cover-subtitle { font-family:'Barlow',sans-serif; font-size:12px; color:rgba(255,255,255,0.45); margin-top:12px; line-height:1.6; }
+
+  /* STATIC IMAGE ZONE */
+  .static-image-zone { position:absolute; right:0; top:0; bottom:0; width:42%; background:var(--gray-mid); display:flex; align-items:center; justify-content:center; flex-direction:column; gap:5px; border-left:2px solid var(--yellow); }
+  .image-zone-label { font-size:9px; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,0.2); text-align:center; padding:0 8px; }
+  .image-zone-icon { font-size:26px; opacity:0.12; }
+
+  /* DUAL */
+  .dual-wrap { display:flex; gap:6px; flex-shrink:0; }
+  .panel-canvas { width:240px; height:400px; background:var(--black); position:relative; outline:1px solid var(--gray-border); overflow:hidden; }
+  .panel-canvas.panel-b { background:var(--yellow); }
+
+  /* SLIDE SELECTOR */
+  .slide-selector { display:flex; gap:7px; margin-bottom:20px; flex-wrap:wrap; align-items:center; }
+  .slide-dot { width:30px; height:30px; background:var(--gray-ui); border:1px solid var(--gray-border); font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:700; color:var(--gray-text); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.14s; }
+  .slide-dot:hover { border-color:var(--yellow); color:var(--yellow); }
+  .slide-dot.active { background:var(--yellow); color:var(--black); border-color:var(--yellow); }
+  .slide-dot.add-slide { border-style:dashed; font-size:17px; }
+  .slide-dot.add-slide:hover { background:transparent; }
+  .slide-dot.remove-slide { background:#1a0000; border-color:#440000; color:#ff4444; }
+  .slide-dot.remove-slide:hover { background:#ff4444; color:var(--white); }
+  .slide-wrapper { flex-shrink:0; }
+  .slide-label { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--gray-text); text-align:center; margin-top:7px; }
+  .slide-label.active-slide { color:var(--yellow); }
+
+  /* DOWNLOAD BUTTON */
+  .dl-btn { display:flex; align-items:center; gap:6px; margin-top:8px; padding:8px 12px; background:var(--gray-ui); border:1px solid var(--gray-border); color:var(--white); font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; cursor:pointer; transition:all 0.14s; width:100%; justify-content:center; }
+  .dl-btn:hover { background:var(--yellow); color:var(--black); border-color:var(--yellow); }
+
+  /* DOWNLOAD ALL BAR */
+  .dl-all-bar { background:var(--gray-ui); border:1px solid var(--gray-border); padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:24px; flex-wrap:wrap; }
+  .dl-all-bar p { font-size:12px; color:var(--gray-text); }
+  .dl-all-bar p em { color:var(--yellow); font-style:normal; }
+  .dl-all-btn { display:flex; align-items:center; gap:6px; padding:9px 18px; background:var(--yellow); color:var(--black); font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:900; letter-spacing:2px; text-transform:uppercase; cursor:pointer; border:none; transition:opacity 0.14s; white-space:nowrap; }
+  .dl-all-btn:hover { opacity:0.82; }
+
+  /* CONTROLS */
+  .controls { flex:1; min-width:250px; }
+  .controls-title { font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:var(--yellow); margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--gray-border); }
+  .control-group { margin-bottom:16px; }
+  .control-label { font-size:10px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--gray-text); margin-bottom:5px; }
+  .control-input { width:100%; background:var(--gray-ui); border:1px solid var(--gray-border); color:var(--white); padding:9px 11px; font-family:'Barlow',sans-serif; font-size:13px; line-height:1.5; resize:vertical; min-height:36px; transition:border-color 0.14s; }
+  .control-input:focus { outline:none; border-color:var(--yellow); }
+  .control-input::placeholder { color:var(--gray-text); }
+  textarea.control-input { min-height:68px; }
+  .tip-box { background:var(--gray-ui); border-left:2px solid var(--yellow); padding:11px 13px; margin-top:20px; }
+  .tip-box p { font-size:11px; color:#999; line-height:1.65; }
+  .tip-box p em { color:var(--yellow); font-style:normal; }
+
+  /* SPECS BAR */
+  .specs-bar { background:var(--gray-ui); border:1px solid var(--gray-border); padding:12px 18px; display:flex; gap:28px; flex-wrap:wrap; margin-bottom:28px; }
+  .spec { display:flex; flex-direction:column; gap:2px; }
+  .spec-label { font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--gray-text); }
+  .spec-value { font-family:'Barlow Condensed',sans-serif; font-size:14px; font-weight:700; color:var(--white); }
+  .spec-value span { color:var(--yellow); }
+
+  .format-divider { height:1px; background:var(--gray-border); margin:44px 0 36px; }
+  .kw { color:var(--yellow); }
+
+  /* GITHUB GUIDE */
+  .github-guide { max-width:960px; }
+  .guide-title { font-family:'Barlow Condensed',sans-serif; font-size:36px; font-weight:900; text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; }
+  .guide-title span { color:var(--yellow); }
+  .guide-sub { font-size:13px; color:var(--gray-text); margin-bottom:32px; line-height:1.75; }
+  .guide-sub strong { color:var(--yellow); }
+  .steps-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; }
+  .step-card { background:var(--gray-ui); border:1px solid var(--gray-border); padding:22px; }
+  .step-num { font-family:'Barlow Condensed',sans-serif; font-size:38px; font-weight:900; color:var(--yellow); line-height:1; margin-bottom:7px; }
+  .step-title { font-family:'Barlow Condensed',sans-serif; font-size:15px; font-weight:700; color:var(--white); margin-bottom:7px; }
+  .step-body { font-size:12px; color:#999; line-height:1.72; }
+  .step-body code { background:#111; color:var(--yellow); padding:1px 6px; font-size:11px; display:inline-block; margin:1px 0; }
+  .step-body a { color:var(--yellow); }
+  .guide-note { margin-top:22px; background:var(--gray-ui); border-left:2px solid var(--yellow); padding:14px 16px; font-size:12px; color:#999; line-height:1.72; }
+  .guide-note strong { color:var(--white); }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-brand">
+    <div class="topbar-logo">N</div>
+    Nytelock <span>Digital</span> — Templates
+  </div>
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('carousel',this)">Carousel</button>
+    <button class="tab-btn" onclick="switchTab('static',this)">Static</button>
+    <button class="tab-btn" onclick="switchTab('dual',this)">Two-Graphic</button>
+    <button class="tab-btn" onclick="switchTab('deploy',this)">↗ GitHub Deploy</button>
+  </div>
+  <div class="copy-hint">Click text to edit &nbsp;·&nbsp; <span>↓ SVG under each canvas</span></div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     CAROUSEL TAB
+═══════════════════════════════════════ -->
+<div id="tab-carousel" class="workspace active">
+
+  <div class="specs-bar">
+    <div class="spec"><div class="spec-label">Size</div><div class="spec-value">1080 × 1080 <span>px</span></div></div>
+    <div class="spec"><div class="spec-label">Format</div><div class="spec-value">Square <span>1:1</span></div></div>
+    <div class="spec"><div class="spec-label">Headline Font</div><div class="spec-value">Barlow Condensed <span>700/900</span></div></div>
+    <div class="spec"><div class="spec-label">Body Font</div><div class="spec-value">Barlow <span>400</span></div></div>
+    <div class="spec"><div class="spec-label">Accent</div><div class="spec-value">#FFD000 <span>Yellow</span></div></div>
+  </div>
+
+  <div class="dl-all-bar">
+    <p>Download all carousel slides as individual <em>1080×1080 SVG</em> files — import into Canva or Figma.</p>
+    <button class="dl-all-btn" onclick="downloadAllSlides()">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Download All Slides (SVG)
+    </button>
+  </div>
+
+  <div class="section-label"><span>01</span> Slides</div>
+  <div class="slide-selector" id="slideSelector">
+    <div class="slide-dot active" onclick="selectSlide(0)" id="dot-0">C</div>
+    <div class="slide-dot" onclick="selectSlide(1)" id="dot-1">1</div>
+    <div class="slide-dot add-slide" onclick="addSlide()" title="Add slide">+</div>
+    <div class="slide-dot remove-slide" onclick="removeSlide()" title="Remove last slide">×</div>
+  </div>
+
+  <div class="canvas-row">
+
+    <!-- COVER -->
+    <div id="slide-view-0" class="slide-wrapper">
+      <div class="cover-canvas" id="canvas-cover">
+        <div class="c-header">
+          <div class="c-brand" contenteditable="true">Nytelock Digital</div>
+          <div class="cover-top-tag">01</div>
+        </div>
+        <div class="c-divider-top"></div>
+        <div class="cover-text-area">
+          <div class="cover-pretitle" id="cover-pretitle" contenteditable="true">How To</div>
+          <div class="cover-title">
+            <div id="cover-line1" contenteditable="true">DO YOUR</div>
+            <div id="cover-line2" contenteditable="true" class="cover-highlight-bar">OWN SEO.</div>
+          </div>
+          <div class="cover-subtitle" id="cover-subtitle" contenteditable="true">12 DIY tips small business owners should try before hiring an SEO firm.</div>
+        </div>
+        <div class="c-footer">
+          <div class="c-divider-bottom"></div>
+          <div class="c-footer-inner">
+            <div class="c-logo">N</div>
+            <div class="c-footer-text">
+              <strong id="cover-handle" contenteditable="true">@NytelockSG</strong>
+              <span id="cover-url" contenteditable="true">www.nytelock.com</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-label active-slide">Cover Slide</div>
+      <button class="dl-btn" onclick="downloadCanvasSVG('canvas-cover','carousel-cover')">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download SVG
+      </button>
+    </div>
+
+    <!-- SLIDE 1 -->
+    <div id="slide-view-1" class="slide-wrapper" style="display:none;">
+      <div class="post-canvas" id="canvas-1">
+        <div class="c-header">
+          <div class="c-brand" contenteditable="true">Nytelock Digital</div>
+          <div class="c-pagenum" id="pagenum-1" contenteditable="true">02</div>
+        </div>
+        <div class="c-divider-top"></div>
+        <div class="c-body" style="margin-top:12px;">
+          <div class="c-num" id="slide-num-1" contenteditable="true" style="font-size:86px;">1.</div>
+          <div class="c-headline" id="slide-head-1" contenteditable="true" style="font-size:30px;margin-top:4px;margin-bottom:11px;">Start with Personas.</div>
+          <div class="c-body-text" id="slide-body-1" contenteditable="true" style="font-size:13px;">This will help you to best align your <span class="kw">SEO strategy,</span> so you can get found by your ideal customer.</div>
+        </div>
+        <div class="c-footer">
+          <div class="c-divider-bottom"></div>
+          <div class="c-footer-inner">
+            <div class="c-logo">N</div>
+            <div class="c-footer-text"><strong>@NytelockSG</strong><span>www.nytelock.com</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-label" id="label-1">Slide 1</div>
+      <button class="dl-btn" onclick="downloadCanvasSVG('canvas-1','carousel-slide-01')">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download SVG
+      </button>
+    </div>
+
+    <!-- CONTROLS: COVER -->
+    <div class="controls" id="carousel-controls-cover">
+      <div class="controls-title">Cover Slide Fields</div>
+      <div class="control-group"><div class="control-label">Pre-title / Tag</div><input class="control-input" placeholder="e.g. How To" oninput="syncField('cover-pretitle',this.value)"></div>
+      <div class="control-group"><div class="control-label">Headline Line 1</div><input class="control-input" placeholder="e.g. DO YOUR" oninput="syncField('cover-line1',this.value)"></div>
+      <div class="control-group"><div class="control-label">Headline Line 2 (Yellow bar)</div><input class="control-input" placeholder="e.g. OWN SEO." oninput="syncField('cover-line2',this.value)"></div>
+      <div class="control-group"><div class="control-label">Subtitle / Hook</div><textarea class="control-input" placeholder="Short hook..." oninput="syncField('cover-subtitle',this.value)"></textarea></div>
+      <div class="control-group"><div class="control-label">Handle</div><input class="control-input" value="@NytelockSG" oninput="document.getElementById('cover-handle').innerText=this.value"></div>
+      <div class="tip-box"><p><em>SVG export:</em> Click "Download SVG" under the canvas to get a 1080×1080 SVG. Import into Canva via File → Import, or drag into Figma.</p></div>
+    </div>
+
+    <!-- CONTROLS: SLIDE -->
+    <div class="controls" id="carousel-controls-slide" style="display:none;">
+      <div class="controls-title">Slide <span id="ctrl-slide-num">1</span> Fields</div>
+      <div class="control-group"><div class="control-label">Number Anchor</div><input class="control-input" id="ctrl-num" placeholder="e.g. 1." oninput="syncActiveSlide('num')"></div>
+      <div class="control-group"><div class="control-label">Page Number (top right)</div><input class="control-input" id="ctrl-pagenum" placeholder="e.g. 02" oninput="syncActiveSlide('pagenum')"></div>
+      <div class="control-group"><div class="control-label">Headline</div><input class="control-input" id="ctrl-head" placeholder="e.g. Use SEO Friendly URLs." oninput="syncActiveSlide('head')"></div>
+      <div class="control-group"><div class="control-label">Body Text</div><textarea class="control-input" id="ctrl-body" placeholder="2–3 sentences." oninput="syncActiveSlide('body')"></textarea></div>
+      <div class="tip-box"><p><em>Yellow keywords:</em> Click directly in the canvas to highlight a word in yellow. The <em>.kw</em> class drives the color and carries through to the SVG.</p></div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     STATIC TAB
+═══════════════════════════════════════ -->
+<div id="tab-static" class="workspace">
+
+  <div class="specs-bar">
+    <div class="spec"><div class="spec-label">Size</div><div class="spec-value">1080 × 1080 <span>px</span></div></div>
+    <div class="spec"><div class="spec-label">Format</div><div class="spec-value">Square <span>1:1</span></div></div>
+    <div class="spec"><div class="spec-label">Variants</div><div class="spec-value">Text-only <span>or</span> Text + Image</div></div>
+    <div class="spec"><div class="spec-label">Accent</div><div class="spec-value">#FFD000 <span>Yellow</span></div></div>
+  </div>
+
+  <div class="section-label"><span>A</span> Text-Only Static Post</div>
+  <div class="canvas-row" style="margin-bottom:36px;">
+    <div class="slide-wrapper">
+      <div class="static-canvas" id="static-canvas-a">
+        <div class="c-header">
+          <div class="c-brand" contenteditable="true">Nytelock Digital</div>
+          <div class="c-pagenum" contenteditable="true" style="font-size:13px;color:rgba(255,255,255,0.35);">POST</div>
+        </div>
+        <div class="c-divider-top"></div>
+        <div class="c-body" style="padding-top:18px;">
+          <div style="font-family:'Barlow Condensed';font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--yellow);margin-bottom:9px;" id="static-a-tag" contenteditable="true">Quick Tip</div>
+          <div class="c-headline" id="static-a-head" contenteditable="true" style="font-size:32px;margin-bottom:13px;">Optimize Your Meta Descriptions.</div>
+          <div class="c-body-text" id="static-a-body" contenteditable="true" style="font-size:13px;">A well-crafted meta description won't directly <span class="kw">boost your ranking,</span> but it <span class="kw">increases click-through rate</span> — which signals quality to search engines.</div>
+          <div style="margin-top:16px;display:flex;align-items:center;gap:9px;">
+            <div style="height:1.5px;width:28px;background:var(--yellow);"></div>
+            <div style="font-size:10px;color:rgba(255,255,255,0.28);letter-spacing:2px;text-transform:uppercase;" id="static-a-cta" contenteditable="true">Follow for more</div>
+          </div>
+        </div>
+        <div class="c-footer">
+          <div class="c-divider-bottom"></div>
+          <div class="c-footer-inner">
+            <div class="c-logo">N</div>
+            <div class="c-footer-text"><strong>@NytelockSG</strong><span>www.nytelock.com</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-label">Text-only</div>
+      <button class="dl-btn" onclick="downloadCanvasSVG('static-canvas-a','static-text-only')">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download SVG
+      </button>
+    </div>
+
+    <div class="controls">
+      <div class="controls-title">Text-Only Fields</div>
+      <div class="control-group"><div class="control-label">Tag / Category</div><input class="control-input" placeholder="e.g. Quick Tip / SEO" oninput="syncField('static-a-tag',this.value)"></div>
+      <div class="control-group"><div class="control-label">Headline</div><input class="control-input" placeholder="Your main headline" oninput="syncField('static-a-head',this.value)"></div>
+      <div class="control-group"><div class="control-label">Body Copy</div><textarea class="control-input" placeholder="2–4 punchy sentences." oninput="syncField('static-a-body',this.value)"></textarea></div>
+      <div class="control-group"><div class="control-label">CTA Label</div><input class="control-input" placeholder="e.g. Follow for more" oninput="syncField('static-a-cta',this.value)"></div>
+      <div class="tip-box"><p>After editing, click <em>Download SVG</em> for a 1080×1080 file. Import into Canva via <em>File → Import</em>, or drag directly into Figma.</p></div>
+    </div>
+  </div>
+
+  <div class="format-divider"></div>
+  <div class="section-label"><span>B</span> Text + Image Static Post</div>
+  <div class="canvas-row">
+    <div class="slide-wrapper">
+      <div class="static-canvas" id="static-canvas-b">
+        <div class="c-header" style="width:58%;">
+          <div class="c-brand" contenteditable="true">Nytelock Digital</div>
+        </div>
+        <div class="c-divider-top" style="width:58%;margin-right:42%;"></div>
+        <div class="c-body" style="padding-top:18px;width:58%;">
+          <div style="font-family:'Barlow Condensed';font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--yellow);margin-bottom:7px;" id="static-b-tag" contenteditable="true">Case Study</div>
+          <div class="c-headline" id="static-b-head" contenteditable="true" style="font-size:24px;margin-bottom:11px;">Should You Hire an SEO Company?</div>
+          <div class="c-body-text" id="static-b-body" contenteditable="true" style="font-size:11px;">Before spending on an agency, try these <span class="kw">10 DIY strategies</span> — most small businesses can handle the basics <span class="kw">on their own.</span></div>
+          <div style="margin-top:14px;">
+            <div style="display:inline-block;background:var(--yellow);padding:5px 12px;font-family:'Barlow Condensed';font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--black);" id="static-b-btn" contenteditable="true">Read More →</div>
+          </div>
+        </div>
+        <div class="static-image-zone">
+          <div class="image-zone-icon">🖼</div>
+          <div class="image-zone-label">Image / Photo<br>Drop in Canva</div>
+        </div>
+        <div class="c-footer" style="width:58%;">
+          <div class="c-divider-bottom"></div>
+          <div class="c-footer-inner">
+            <div class="c-logo">N</div>
+            <div class="c-footer-text"><strong>@NytelockSG</strong><span>www.nytelock.com</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-label">Text + Image (58/42 split)</div>
+      <button class="dl-btn" onclick="downloadCanvasSVG('static-canvas-b','static-text-image')">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download SVG
+      </button>
+    </div>
+
+    <div class="controls">
+      <div class="controls-title">Text + Image Fields</div>
+      <div class="control-group"><div class="control-label">Tag / Category</div><input class="control-input" placeholder="e.g. Case Study / Insight" oninput="syncField('static-b-tag',this.value)"></div>
+      <div class="control-group"><div class="control-label">Headline</div><input class="control-input" placeholder="Headline for the post" oninput="syncField('static-b-head',this.value)"></div>
+      <div class="control-group"><div class="control-label">Body Copy</div><textarea class="control-input" placeholder="2–3 short sentences." oninput="syncField('static-b-body',this.value)"></textarea></div>
+      <div class="control-group"><div class="control-label">CTA Button Label</div><input class="control-input" placeholder="e.g. Read More →" oninput="syncField('static-b-btn',this.value)"></div>
+      <div class="tip-box"><p><em>Image zone (gray area):</em> SVG exports with a placeholder rectangle. In Canva or Figma, replace it with your photo. The yellow left border is already included in the SVG.</p></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     TWO-GRAPHIC TAB
+═══════════════════════════════════════ -->
+<div id="tab-dual" class="workspace">
+
+  <div class="specs-bar">
+    <div class="spec"><div class="spec-label">Size</div><div class="spec-value">1080 × 1080 <span>px</span></div></div>
+    <div class="spec"><div class="spec-label">Panel Split</div><div class="spec-value">55% / 45% <span>or equal</span></div></div>
+    <div class="spec"><div class="spec-label">Variants</div><div class="spec-value">Q/A &nbsp;·&nbsp; Before/After &nbsp;·&nbsp; Tip/Why</div></div>
+    <div class="spec"><div class="spec-label">Accent</div><div class="spec-value">#FFD000 <span>Yellow</span></div></div>
+  </div>
+
+  <div class="section-label"><span>A</span> Problem / Solution &nbsp;·&nbsp; Before / After &nbsp;·&nbsp; Q / A</div>
+  <div class="canvas-row" style="margin-bottom:36px;">
+    <div class="slide-wrapper">
+      <div class="dual-wrap" id="dual-panel-wrap">
+        <!-- Panel A Black -->
+        <div class="panel-canvas" style="width:220px;" id="dual-panel-a">
+          <div style="padding:16px 14px 0;border-bottom:1.5px solid var(--yellow);padding-bottom:9px;">
+            <div style="font-family:'Barlow Condensed';font-size:8px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.35);">Nytelock Digital</div>
+          </div>
+          <div style="padding:18px 14px;">
+            <div style="font-family:'Barlow Condensed';font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--yellow);margin-bottom:9px;" id="dual-a-tag" contenteditable="true">The Problem</div>
+            <div style="font-family:'Barlow Condensed';font-weight:700;font-size:21px;color:var(--white);line-height:1.1;margin-bottom:11px;" id="dual-a-head" contenteditable="true">You're not ranking on Google.</div>
+            <div style="font-family:'Barlow';font-size:10px;color:rgba(255,255,255,0.55);line-height:1.7;" id="dual-a-body" contenteditable="true">Most small businesses don't have an <span class="kw">SEO strategy</span> — they're invisible to their ideal customers.</div>
+          </div>
+          <div style="position:absolute;bottom:0;left:0;right:0;padding:0 14px 12px;">
+            <div style="height:1.5px;background:var(--yellow);margin-bottom:9px;"></div>
+            <div style="display:flex;align-items:center;gap:5px;">
+              <div class="c-logo" style="width:18px;height:18px;font-size:8px;">N</div>
+              <div style="font-size:8px;color:rgba(255,255,255,0.35);">@NytelockSG</div>
+            </div>
+          </div>
+        </div>
+        <!-- Panel B Yellow -->
+        <div class="panel-canvas panel-b" style="width:180px;" id="dual-panel-b">
+          <div style="padding:16px 12px 0;border-bottom:1.5px solid var(--black);padding-bottom:9px;">
+            <div style="font-family:'Barlow Condensed';font-size:8px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:rgba(0,0,0,0.35);">Solution</div>
+          </div>
+          <div style="padding:18px 12px;">
+            <div style="font-family:'Barlow Condensed';font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:rgba(0,0,0,0.45);margin-bottom:9px;" id="dual-b-tag" contenteditable="true">The Fix</div>
+            <div style="font-family:'Barlow Condensed';font-weight:900;font-size:46px;color:var(--black);line-height:0.85;margin-bottom:9px;">10<br>DIY<br>Tips.</div>
+            <div style="font-family:'Barlow';font-size:10px;color:rgba(0,0,0,0.6);line-height:1.7;" id="dual-b-body" contenteditable="true">Try these before hiring an SEO firm.</div>
+          </div>
+          <div style="position:absolute;bottom:0;left:0;right:0;padding:0 12px 12px;">
+            <div style="height:1.5px;background:var(--black);margin-bottom:9px;"></div>
+            <div style="font-size:8px;color:rgba(0,0,0,0.35);">www.nytelock.com</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-label">Problem/Solution · Before/After · Q/A</div>
+      <button class="dl-btn" onclick="downloadDualPanelSVG()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download SVG (combined 1080×1080)
+      </button>
+    </div>
+
+    <div class="controls">
+      <div class="controls-title">Dual Panel Fields</div>
+      <div class="control-group"><div class="control-label">Panel A — Tag</div><input class="control-input" placeholder="e.g. The Problem / Before / Question" oninput="syncField('dual-a-tag',this.value)"></div>
+      <div class="control-group"><div class="control-label">Panel A — Headline</div><input class="control-input" placeholder="Headline for black panel" oninput="syncField('dual-a-head',this.value)"></div>
+      <div class="control-group"><div class="control-label">Panel A — Body</div><textarea class="control-input" placeholder="2 sentences max." oninput="syncField('dual-a-body',this.value)"></textarea></div>
+      <div class="control-group"><div class="control-label">Panel B — Tag</div><input class="control-input" placeholder="e.g. The Fix / After / Answer" oninput="syncField('dual-b-tag',this.value)"></div>
+      <div class="control-group"><div class="control-label">Panel B — Body</div><textarea class="control-input" placeholder="Short punchy statement." oninput="syncField('dual-b-body',this.value)"></textarea></div>
+      <div class="tip-box"><p><em>Download SVG</em> exports both panels combined into one 1080×1080 square — ready for Canva or Figma. Black = problem/question. Yellow = answer/solution.</p></div>
+    </div>
+  </div>
+
+  <div class="format-divider"></div>
+  <div class="section-label"><span>B</span> Two-Column (Tip / Why · What / How · Myth / Reality)</div>
+  <div class="canvas-row">
+    <div class="slide-wrapper">
+      <div class="static-canvas" id="dual-b-canvas">
+        <div style="position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--yellow);"></div>
+        <div class="c-header" style="padding-left:26px;">
+          <div class="c-brand" contenteditable="true">Nytelock Digital</div>
+          <div style="font-family:'Barlow Condensed';font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:3px 9px;background:var(--yellow);color:var(--black);" id="dual2-badge" contenteditable="true">TIP</div>
+        </div>
+        <div class="c-divider-top" style="margin-left:26px;"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;padding:22px 20px 0 26px;height:calc(100% - 116px);">
+          <div style="border-right:1px solid var(--gray-mid);padding-right:18px;">
+            <div style="font-family:'Barlow Condensed';font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--yellow);margin-bottom:7px;" id="dual2-col1-tag" contenteditable="true">What to do</div>
+            <div style="font-family:'Barlow Condensed';font-weight:700;font-size:22px;color:var(--white);line-height:1.1;margin-bottom:9px;" id="dual2-col1-head" contenteditable="true">Use Long-tail Keywords.</div>
+            <div style="font-family:'Barlow';font-size:11px;color:rgba(255,255,255,0.65);line-height:1.7;" id="dual2-col1-body" contenteditable="true">Target <span class="kw">specific phrases</span> your ideal customer searches — not just broad terms.</div>
+          </div>
+          <div style="padding-left:18px;">
+            <div style="font-family:'Barlow Condensed';font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--yellow);margin-bottom:7px;" id="dual2-col2-tag" contenteditable="true">Why it works</div>
+            <div style="font-family:'Barlow Condensed';font-weight:700;font-size:22px;color:var(--white);line-height:1.1;margin-bottom:9px;" id="dual2-col2-head" contenteditable="true">Higher Intent = More Sales.</div>
+            <div style="font-family:'Barlow';font-size:11px;color:rgba(255,255,255,0.65);line-height:1.7;" id="dual2-col2-body" contenteditable="true">Long-tail searchers are <span class="kw">closer to buying</span> — better conversion than broad keywords.</div>
+          </div>
+        </div>
+        <div class="c-footer" style="padding-left:26px;">
+          <div class="c-divider-bottom"></div>
+          <div class="c-footer-inner">
+            <div class="c-logo">N</div>
+            <div class="c-footer-text"><strong>@NytelockSG</strong><span>www.nytelock.com</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-label">Two-Column</div>
+      <button class="dl-btn" onclick="downloadCanvasSVG('dual-b-canvas','two-column')">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download SVG
+      </button>
+    </div>
+
+    <div class="controls">
+      <div class="controls-title">Two-Column Fields</div>
+      <div class="control-group"><div class="control-label">Badge (top right)</div><input class="control-input" placeholder="e.g. TIP / STAT / FACT" oninput="syncField('dual2-badge',this.value)"></div>
+      <div class="control-group"><div class="control-label">Column 1 — Tag</div><input class="control-input" placeholder="e.g. What to do" oninput="syncField('dual2-col1-tag',this.value)"></div>
+      <div class="control-group"><div class="control-label">Column 1 — Headline</div><input class="control-input" placeholder="Short bold statement" oninput="syncField('dual2-col1-head',this.value)"></div>
+      <div class="control-group"><div class="control-label">Column 1 — Body</div><textarea class="control-input" placeholder="1–2 sentences." oninput="syncField('dual2-col1-body',this.value)"></textarea></div>
+      <div class="control-group"><div class="control-label">Column 2 — Tag</div><input class="control-input" placeholder="e.g. Why it works" oninput="syncField('dual2-col2-tag',this.value)"></div>
+      <div class="control-group"><div class="control-label">Column 2 — Headline</div><input class="control-input" placeholder="Short bold statement" oninput="syncField('dual2-col2-head',this.value)"></div>
+      <div class="control-group"><div class="control-label">Column 2 — Body</div><textarea class="control-input" placeholder="1–2 sentences." oninput="syncField('dual2-col2-body',this.value)"></textarea></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     GITHUB DEPLOY TAB
+═══════════════════════════════════════ -->
+<div id="tab-deploy" class="workspace">
+  <div class="github-guide">
+    <div class="guide-title">Deploy to <span>GitHub Pages</span></div>
+    <p class="guide-sub">Host this tool free on GitHub Pages — accessible from any browser, any device, no server needed.<br>Your live URL will be: <strong>https://yourusername.github.io/nytelock-templates/</strong></p>
+
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <div class="step-title">Create a GitHub account</div>
+        <div class="step-body">Go to <a href="https://github.com" target="_blank">github.com</a> and sign up for a free account. Your username becomes part of your live URL, so choose wisely.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <div class="step-title">Create a new repository</div>
+        <div class="step-body">
+          Click <strong style="color:var(--white);">+</strong> → <strong style="color:var(--white);">New repository</strong>.<br><br>
+          Name it: <code>nytelock-templates</code><br>
+          Visibility: <code>Public</code><br>
+          Check: <code>Add a README file</code><br><br>
+          Click <strong style="color:var(--white);">Create repository</strong>.
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <div class="step-title">Upload &amp; rename the file</div>
+        <div class="step-body">
+          Inside your repo click <strong style="color:var(--white);">Add file → Upload files</strong>.<br><br>
+          Upload: <code>nytelock-templates.html</code><br><br>
+          Then rename it to <code>index.html</code> — GitHub Pages serves this as your homepage automatically.<br><br>
+          Click <strong style="color:var(--white);">Commit changes</strong>.
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">04</div>
+        <div class="step-title">Enable GitHub Pages</div>
+        <div class="step-body">
+          In your repo go to:<br>
+          <code>Settings → Pages</code><br><br>
+          Under <strong style="color:var(--white);">Source</strong> select:<br>
+          <code>Deploy from a branch</code><br>
+          Branch: <code>main</code> &nbsp;/&nbsp; <code>/ (root)</code><br><br>
+          Click <strong style="color:var(--white);">Save</strong>.
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">05</div>
+        <div class="step-title">Wait ~60 seconds</div>
+        <div class="step-body">
+          GitHub builds and deploys automatically. Refresh the Pages settings page — when ready you'll see a green banner with your live URL:<br><br>
+          <code>https://yourusername.github.io/nytelock-templates/</code><br><br>
+          Bookmark it. That's your permanent tool URL.
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">06</div>
+        <div class="step-title">Update anytime</div>
+        <div class="step-body">
+          To update later: open your repo, click <code>index.html</code>, then the pencil ✏️ icon to edit inline — or upload a replacement file.<br><br>
+          Changes go live in ~30 seconds. No fees, no server, no maintenance ever.
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-note">
+      <strong>SVG downloads work exactly the same on GitHub Pages</strong> as they do locally — the export engine runs entirely in your browser, no server involved. Downloading SVGs from your live GitHub URL is identical to using the file offline.<br><br>
+      <strong>Fonts:</strong> The tool loads Barlow and Barlow Condensed from Google Fonts. Your device needs internet access for fonts to render correctly in the tool and in SVG exports. Need an offline version with fonts embedded? Just ask.
+    </div>
+  </div>
+</div>
+
+
+<script>
+// ──────────────────────────────
+// TAB SWITCHING
+// ──────────────────────────────
+function switchTab(tab, btn) {
+  document.querySelectorAll('.workspace').forEach(w => w.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+// ──────────────────────────────
+// FIELD SYNC
+// ──────────────────────────────
+function syncField(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.innerText = val;
+}
+
+// ──────────────────────────────
+// CAROUSEL STATE
+// ──────────────────────────────
+let activeSlide = 0;
+let totalSlides = 1;
+
+function selectSlide(idx) {
+  document.querySelectorAll('[id^="slide-view-"]').forEach(el => el.style.display = 'none');
+  document.querySelectorAll('.slide-dot:not(.add-slide):not(.remove-slide)').forEach(d => d.classList.remove('active'));
+  document.querySelectorAll('.slide-label').forEach(l => l.classList.remove('active-slide'));
+  activeSlide = idx;
+  const view = document.getElementById('slide-view-' + idx);
+  if (view) { view.style.display = 'block'; view.querySelector('.slide-label')?.classList.add('active-slide'); }
+  document.getElementById('dot-' + idx)?.classList.add('active');
+  const coverCtrl = document.getElementById('carousel-controls-cover');
+  const slideCtrl = document.getElementById('carousel-controls-slide');
+  if (idx === 0) { coverCtrl.style.display = 'block'; slideCtrl.style.display = 'none'; }
+  else {
+    coverCtrl.style.display = 'none'; slideCtrl.style.display = 'block';
+    document.getElementById('ctrl-slide-num').innerText = idx;
+    document.getElementById('ctrl-num').value = document.getElementById('slide-num-' + idx)?.innerText || '';
+    document.getElementById('ctrl-pagenum').value = document.getElementById('pagenum-' + idx)?.innerText || '';
+    document.getElementById('ctrl-head').value = document.getElementById('slide-head-' + idx)?.innerText || '';
+    document.getElementById('ctrl-body').value = document.getElementById('slide-body-' + idx)?.innerText || '';
+  }
+}
+
+function syncActiveSlide(field) {
+  const maps = { num:['slide-num-','ctrl-num'], pagenum:['pagenum-','ctrl-pagenum'], head:['slide-head-','ctrl-head'], body:['slide-body-','ctrl-body'] };
+  const [pre, ctrlId] = maps[field];
+  const el = document.getElementById(pre + activeSlide);
+  if (el) el.innerText = document.getElementById(ctrlId).value;
+}
+
+function addSlide() {
+  totalSlides++;
+  const idx = totalSlides;
+  const pn = String(idx + 1).padStart(2,'0');
+  const selector = document.getElementById('slideSelector');
+  const addBtn = selector.querySelector('.add-slide');
+  const dot = document.createElement('div');
+  dot.className = 'slide-dot'; dot.id = 'dot-' + idx; dot.innerText = idx;
+  dot.onclick = () => selectSlide(idx);
+  selector.insertBefore(dot, addBtn);
+
+  const canvasRow = document.getElementById('tab-carousel').querySelector('.canvas-row');
+  const wrapper = document.createElement('div');
+  wrapper.id = 'slide-view-' + idx; wrapper.className = 'slide-wrapper'; wrapper.style.display = 'none';
+  wrapper.innerHTML = `
+    <div class="post-canvas" id="canvas-${idx}">
+      <div class="c-header"><div class="c-brand" contenteditable="true">Nytelock Digital</div><div class="c-pagenum" id="pagenum-${idx}" contenteditable="true">${pn}</div></div>
+      <div class="c-divider-top"></div>
+      <div class="c-body" style="margin-top:12px;">
+        <div class="c-num" id="slide-num-${idx}" contenteditable="true" style="font-size:86px;">${idx}.</div>
+        <div class="c-headline" id="slide-head-${idx}" contenteditable="true" style="font-size:30px;margin-top:4px;margin-bottom:11px;">Your headline here.</div>
+        <div class="c-body-text" id="slide-body-${idx}" contenteditable="true" style="font-size:13px;">Supporting text. Highlight <span class="kw">key terms</span> in yellow.</div>
+      </div>
+      <div class="c-footer"><div class="c-divider-bottom"></div><div class="c-footer-inner"><div class="c-logo">N</div><div class="c-footer-text"><strong>@NytelockSG</strong><span>www.nytelock.com</span></div></div></div>
+    </div>
+    <div class="slide-label" id="label-${idx}">Slide ${idx}</div>
+    <button class="dl-btn" onclick="downloadCanvasSVG('canvas-${idx}','carousel-slide-${String(idx).padStart(2,'0')}')">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Download SVG
+    </button>`;
+  canvasRow.insertBefore(wrapper, document.getElementById('carousel-controls-cover'));
+  selectSlide(idx);
+}
+
+function removeSlide() {
+  if (totalSlides <= 1) return;
+  document.getElementById('slide-view-' + totalSlides)?.remove();
+  document.getElementById('dot-' + totalSlides)?.remove();
+  totalSlides--;
+  selectSlide(Math.min(activeSlide, totalSlides));
+}
+
+// ──────────────────────────────
+// SVG EXPORT ENGINE
+// ──────────────────────────────
+function rgbToHex(color) {
+  if (!color || color === 'transparent' || color === 'rgba(0, 0, 0, 0)') return 'none';
+  const m = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+  if (!m) return color;
+  const [,r,g,b] = m; const a = m[4] !== undefined ? parseFloat(m[4]) : 1;
+  if (a === 0) return 'none';
+  const hex = '#' + [r,g,b].map(x => parseInt(x).toString(16).padStart(2,'0')).join('');
+  return a < 1 ? `${hex}${Math.round(a*255).toString(16).padStart(2,'0')}` : hex;
+}
+
+function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function canvasToSVGString(canvasEl) {
+  const W = 1080, cW = canvasEl.offsetWidth, scale = W / cW;
+  const H = Math.round(canvasEl.offsetHeight * scale);
+  const parentRect = canvasEl.getBoundingClientRect();
+
+  let bgColor = rgbToHex(window.getComputedStyle(canvasEl).backgroundColor);
+  if (bgColor === 'none') bgColor = '#000000';
+  let rects = `<rect width="${W}" height="${H}" fill="${bgColor}"/>\n`;
+  let lines = '';
+  let texts = '';
+
+  // Walk all descendants
+  canvasEl.querySelectorAll('*').forEach(el => {
+    // Skip UI controls
+    if (el.closest('button') || el.classList.contains('dl-btn') || el.classList.contains('image-zone-icon')) return;
+    const cs = window.getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return;
+
+    const r = el.getBoundingClientRect();
+    const x = (r.left - parentRect.left) * scale;
+    const y = (r.top - parentRect.top) * scale;
+    const w = r.width * scale;
+    const h = r.height * scale;
+    if (w < 1 || h < 1) return;
+
+    // Background
+    const bg = rgbToHex(cs.backgroundColor);
+    if (bg && bg !== 'none') {
+      const br = parseFloat(cs.borderRadius) * scale;
+      rects += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${bg}"${br>0?` rx="${br.toFixed(1)}"`:''}/>\n`;
+    }
+
+    // Left border (yellow strips, decorative dividers)
+    const blw = parseFloat(cs.borderLeftWidth);
+    if (blw >= 1) {
+      const blc = rgbToHex(cs.borderLeftColor);
+      if (blc && blc !== 'none') lines += `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x.toFixed(1)}" y2="${(y+h).toFixed(1)}" stroke="${blc}" stroke-width="${(blw*scale).toFixed(1)}"/>\n`;
+    }
+    // Bottom border
+    const bbw = parseFloat(cs.borderBottomWidth);
+    if (bbw >= 1) {
+      const bbc = rgbToHex(cs.borderBottomColor);
+      if (bbc && bbc !== 'none') lines += `<line x1="${x.toFixed(1)}" y1="${(y+h).toFixed(1)}" x2="${(x+w).toFixed(1)}" y2="${(y+h).toFixed(1)}" stroke="${bbc}" stroke-width="${(bbw*scale).toFixed(1)}"/>\n`;
+    }
+  });
+
+  // Text nodes — tree walker for accurate position
+  const walker = document.createTreeWalker(canvasEl, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    const rawText = node.textContent;
+    if (!rawText.trim()) continue;
+    const par = node.parentElement;
+    if (!par) continue;
+    if (par.closest('button') || par.classList.contains('dl-btn') || par.classList.contains('image-zone-label') || par.classList.contains('image-zone-icon')) continue;
+
+    const r = par.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) continue;
+    const x = (r.left - parentRect.left) * scale;
+    const y = (r.top - parentRect.top) * scale;
+    const w = r.width * scale;
+    const h = r.height * scale;
+
+    const cs = window.getComputedStyle(par);
+    const color = rgbToHex(cs.color);
+    if (color === 'none') continue;
+    const fontSize = parseFloat(cs.fontSize) * scale;
+    const fw = cs.fontWeight;
+    const isCond = cs.fontFamily.toLowerCase().includes('condensed');
+    const ff = isCond ? 'Barlow Condensed, sans-serif' : 'Barlow, sans-serif';
+    const ls = (parseFloat(cs.letterSpacing) || 0) * scale;
+    const tt = cs.textTransform;
+    let txt = rawText.replace(/\s+/g,' ').trim();
+    if (!txt) continue;
+    if (tt === 'uppercase') txt = txt.toUpperCase();
+
+    const cx = x + w / 2;
+    const cy = y + fontSize * 0.82;
+    texts += `<text x="${cx.toFixed(1)}" y="${cy.toFixed(1)}" fill="${color}" font-size="${fontSize.toFixed(1)}" font-weight="${fw}" font-family="${esc(ff)}" text-anchor="middle"${ls?` letter-spacing="${ls.toFixed(1)}"`:''} dominant-baseline="auto">${esc(txt)}</text>\n`;
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+<defs><style>@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&amp;family=Barlow:wght@300;400;600&amp;display=swap');</style></defs>
+${rects}${lines}${texts}</svg>`;
+}
+
+function downloadSVG(str, filename) {
+  const blob = new Blob([str], {type:'image/svg+xml'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename + '.svg'; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function downloadCanvasSVG(id, name) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  downloadSVG(canvasToSVGString(el), 'nytelock-' + name);
+}
+
+function downloadDualPanelSVG() {
+  const el = document.getElementById('dual-panel-wrap');
+  if (!el) return;
+  downloadSVG(canvasToSVGString(el), 'nytelock-dual-panel');
+}
+
+function downloadAllSlides() {
+  downloadCanvasSVG('canvas-cover', 'carousel-cover');
+  for (let i = 1; i <= totalSlides; i++) {
+    const id = 'canvas-' + i;
+    if (document.getElementById(id)) {
+      setTimeout(() => downloadCanvasSVG(id, 'carousel-slide-' + String(i).padStart(2,'0')), i * 350);
+    }
+  }
+}
+</script>
+</body>
+</html>
